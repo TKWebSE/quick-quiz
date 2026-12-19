@@ -7,6 +7,31 @@ let historyRows=[],persistent=true,selected='',items,index,answers,start,interva
 try{historyRows=JSON.parse(localStorage.getItem(key)||'[]')}catch{persistent=false}
 const percent=a=>a.length?Math.round(100*a.filter(x=>x.ok).length/a.length)+'%':'未回答'
 const time=s=>[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
+function mascot(state,parent=panel){
+  const image=document.createElement('img')
+  image.className='qq-guga guga-mascot quiz-art'
+  image.dataset.state=state
+  image.src='mascot/hoshiguga/assets/'+state+'.png'
+  image.alt=''
+  image.decoding='async'
+  parent.append(image)
+}
+function feedback(ok,q){
+  const group=add('div','','answer-feedback')
+  const lines=[
+    [ok?'correct':'incorrect','h2',ok?'正解！':'不正解。正解は「'+q.answer+'」'],
+    ['explanation','p',q.explanation||''],
+  ]
+  for(const [state,tag,text] of lines){
+    const row=document.createElement('div')
+    row.className='feedback-line'
+    mascot(state,row)
+    const message=document.createElement(tag)
+    message.textContent=text
+    row.append(message)
+    group.append(row)
+  }
+}
 function clear(){
   clearInterval(interval)
   panel.replaceChildren()
@@ -49,6 +74,7 @@ function show(){
   const bar=add('progress','')
   bar.max=items.length
   bar.value=index+1
+  mascot('question')
   add('h1',q.question)
   const buttons=q.choices.map((choice,i)=>{
     const b=add('button',(i+1)+'　'+choice)
@@ -60,8 +86,7 @@ function show(){
         if(q.choices[j]===q.answer) btn.className='good'
         else if(btn===b) btn.className='bad'
       })
-      add('h2',ok?'正解！':'正解は「'+q.answer+'」')
-      add('p',q.explanation||'')
+      feedback(ok,q)
       if(answers.length===items.length){
         clearInterval(interval)
         tick()
@@ -95,6 +120,7 @@ function result(){
   clear()
   const r=historyRows[0]
   add('small','今回の結果　 /　 '+r.name)
+  mascot('results')
   add('div','◷ '+time(r.seconds),'clock')
   stats(r.answers)
   if(!persistent)add('p','成績はこの画面を閉じるまで保持されます。')
@@ -105,6 +131,7 @@ function report(){
   clear()
   add('small',title)
   add('h1','成績表')
+  mascot('results')
   add('strong','全分野の累計正答率')
   stats(historyRows.flatMap(r=>r.answers))
   add('h2','受験履歴','history')

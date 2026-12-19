@@ -3,11 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quick Quiz</title>
+<link rel="icon" type="image/png" href="mascot/hoshiguga/assets/icon.png">
+<link rel="apple-touch-icon" href="mascot/hoshiguga/assets/icon.png">
+<link rel="stylesheet" href="mascot/hoshiguga/guga-motion.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f4fc;color:#201b39;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
 main{width:min(92%,510px);margin:6vh auto}
-header{font:bold italic 22px system-ui;margin:0 0 20px 6px}
+header{display:flex;align-items:center;gap:10px;font:bold italic 22px system-ui;margin:0 0 20px 6px}
 header span{color:var(--accent)}
 section{background:white;border-radius:26px;padding:clamp(20px,5vw,36px);box-shadow:0 14px 46px #29225110}
 h1{font-size:clamp(21px,5vw,26px);line-height:1.5;margin:16px 0 24px}
@@ -30,9 +33,19 @@ button span,.clock,.row b{float:right;font-variant-numeric:tabular-nums}
 .row{margin-top:16px;font-weight:600}
 .history{font-size:18px;margin-bottom:6px}
 .entry{padding:10px 0;border-top:1px solid #eee}
+.app-icon{display:block;width:42px;height:42px;object-fit:contain;border-radius:10px}
+.quiz-art{display:block;object-fit:contain;margin:0 auto}
+.quiz-art[data-state="question"]{width:88px;height:88px;margin-block:12px 0}
+.quiz-art[data-state="results"]{width:116px;height:116px;margin:4px auto 12px}
+.answer-feedback{margin-top:18px}
+.feedback-line{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}
+.feedback-line .quiz-art{width:56px;height:56px}
+.feedback-line h2,.feedback-line p{margin:0}
+.feedback-line h2{font-size:18px}
+.feedback-line+.feedback-line{margin-top:8px}
 @media(max-width:550px){main{margin:24px auto}}
 </style>
-<main><header>Quick <span>Quiz</span></header><section aria-live="polite">quiz.js の内容を確認してください。</section></main>
+<main><header><img class="app-icon" src="mascot/hoshiguga/assets/icon.png" width="42" height="42" alt=""><div>Quick <span>Quiz</span></div></header><section aria-live="polite">quiz.js の内容を確認してください。</section></main>
 <script src="quiz.js"></script>
 <script>
 const panel=document.querySelector('section')
