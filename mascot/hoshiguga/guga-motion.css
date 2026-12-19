@@ -1,0 +1,40 @@
+/* Keep the image element mounted for the idle loop. To replay a reaction,
+   remount its image on the next question/state change. */
+.qq-guga {
+  display: block;
+  width: min(100%, 160px);
+  height: auto;
+  transform-origin: 50% 86%;
+}
+.qq-guga[data-state="question"] { animation: qq-guga-idle 2.9s ease-in-out infinite; }
+.qq-guga[data-state="correct"] { animation: qq-guga-hop .58s ease-out both; }
+.qq-guga[data-state="incorrect"] { animation: qq-guga-shake .5s ease-in-out both; }
+.qq-guga[data-state="explanation"] { animation: qq-guga-nod .72s ease-in-out both; }
+.qq-guga[data-state="results"] { animation: qq-guga-bow .85s ease-in-out both; }
+@keyframes qq-guga-idle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+@keyframes qq-guga-hop {
+  0%, 100% { transform: translateY(0); }
+  12% { transform: scale(1.05,.95); }
+  42% { transform: translateY(-16px) scale(.98,1.02); }
+  74% { transform: scale(1.04,.96); }
+}
+@keyframes qq-guga-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-4px) rotate(-4deg); }
+  65% { transform: translateX(4px) rotate(4deg); }
+}
+@keyframes qq-guga-nod {
+  0%, 100% { transform: rotate(0); }
+  35% { transform: translateY(2px) rotate(5deg); }
+  65% { transform: rotate(-2deg); }
+}
+@keyframes qq-guga-bow {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  48% { transform: translateY(3px) scaleY(.91) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qq-guga[data-state] { animation: none; }
+}
