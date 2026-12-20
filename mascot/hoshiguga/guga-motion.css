@@ -1,40 +1,112 @@
-/* Keep the image element mounted for the idle loop. To replay a reaction,
-   remount its image on the next question/state change. */
-.qq-guga {
-  display: block;
-  width: min(100%, 160px);
-  height: auto;
-  transform-origin: 50% 86%;
+.guga-stage{position:relative;isolation:isolate;margin:auto;width:fit-content;touch-action:manipulation}
+.guga-stage[role=button]{cursor:pointer}
+.guga-stage[data-scene=home]{float:right;width:68px}
+.guga-stage .qq-guga{position:relative;display:block;width:100%;height:auto;transform-origin:50% 90%}
+.guga-stage span{position:absolute;bottom:0;left:19%;width:62%;height:8%;border-radius:100%;background:#473467;opacity:.18;filter:blur(2px)}
+.guga-stage i{pointer-events:none;position:absolute;left:44%;top:40%;width:12%;height:12%;opacity:0;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+.guga-stage i:nth-of-type(even){clip-path:polygon(50% 0,61% 36%,100% 36%,69% 59%,81% 100%,50% 75%,19% 100%,31% 59%,0 36%,39% 36%)}
+.dance-floor{display:grid;place-items:center;position:relative;overflow:hidden}
+.stardust{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1}
+.stardust i{position:absolute;filter:drop-shadow(0 1px 1px #bd680966)}
+.stardust i::before{content:"";display:block;height:100%;background:linear-gradient(145deg,#fffca2 10%,#ffcc18 48%,#ff8b00 88%);clip-path:polygon(50% 0,65% 32%,100% 38%,74% 63%,81% 100%,50% 82%,19% 100%,26% 63%,0 38%,35% 32%)}
+.stardust .glint::before{background:#ffbc19;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.dancer{margin:0;padding:0;border:0;background:transparent;aspect-ratio:1;min-height:0;touch-action:manipulation}
+.dancer[hidden]{display:none}
+.dancer img{width:100%;height:100%;object-fit:contain;transform-origin:50% 90%}
+@media(prefers-reduced-motion:no-preference){
+.dancer[data-pose="0"] img{animation:hop .8s ease-in-out infinite}
+.dancer[data-pose="1"] img{animation:groove 1.2s ease-in-out infinite}
+.dancer[data-pose="2"] img{animation:step 1.2s ease-in-out infinite}
+.dancer.spin{animation:twirl .72s ease-in-out}
+.dancer.spin img{animation:none}
 }
-.qq-guga[data-state="question"] { animation: qq-guga-idle 2.9s ease-in-out infinite; }
-.qq-guga[data-state="correct"] { animation: qq-guga-hop .58s ease-out both; }
-.qq-guga[data-state="incorrect"] { animation: qq-guga-shake .5s ease-in-out both; }
-.qq-guga[data-state="explanation"] { animation: qq-guga-nod .72s ease-in-out both; }
-.qq-guga[data-state="results"] { animation: qq-guga-bow .85s ease-in-out both; }
-@keyframes qq-guga-idle {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: translateY(-3px) rotate(2deg); }
+@keyframes hop{0%,100%{transform:translateY(5%) rotate(-7deg)}50%{transform:translateY(-10%) rotate(7deg)}}
+@keyframes groove{0%,100%{transform:translateX(-14%) rotate(-8deg)}50%{transform:translateX(14%) rotate(9deg)}}
+@keyframes step{0%,100%{transform:rotate(-12deg)}25%,75%{transform:translateY(-7%)}50%{transform:rotate(12deg)}}
+@keyframes twirl{0%{transform:rotate(0deg)}50%{transform:translateY(-12%) rotate(180deg) scale(.8)}100%{transform:rotate(360deg)}}
+.dancer .encore{
+  display:block;float:none;width:100%;height:100%;
+  background-repeat:no-repeat;background-size:300% 200%;
+  transform-origin:50% 88%;
 }
-@keyframes qq-guga-hop {
-  0%, 100% { transform: translateY(0); }
-  12% { transform: scale(1.05,.95); }
-  42% { transform: translateY(-16px) scale(.98,1.02); }
-  74% { transform: scale(1.04,.96); }
+.dancer .encore[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .dancer[data-pose="3"] .encore{animation:cheer 1.2s infinite}
+  .dancer[data-pose="4"] .encore{animation:dab 1.2s ease-in-out infinite}
+  .dancer[data-pose="5"] .encore{animation:hula 1.6s ease-in-out infinite}
+  .dancer[data-pose="6"] .encore{animation:maracas .6s ease-in-out infinite}
+  .dancer[data-pose="7"] .encore{animation:freeze 2.4s ease-in-out infinite;transform-origin:50% 56%}
+  .dancer[data-pose="8"] .encore{animation:sing 1.2s ease-in-out infinite}
+  .dancer[data-pose="9"] .encore{animation:bon 1.6s ease-in-out infinite}
+  .dancer[data-pose="10"] .encore{animation:hiphop .8s ease-in-out infinite}
+  .dancer[data-pose="11"] .encore{animation:flamenco 1.2s infinite;clip-path:inset(0 0 1%)}
+  .dancer[data-pose="12"] .encore{animation:skate 2.4s ease-in-out infinite}
+  .dancer[data-pose="13"] .encore{animation:riff .6s ease-in-out infinite}
+  .dancer[data-pose="14"] .encore{animation:magic 2.4s ease-in-out infinite}
+  .dancer.spin[data-pose] .encore{animation:none}
 }
-@keyframes qq-guga-shake {
-  0%, 100% { transform: translateX(0) rotate(0); }
-  25% { transform: translateX(-4px) rotate(-4deg); }
-  65% { transform: translateX(4px) rotate(4deg); }
+@keyframes cheer{
+  0%,50%,100%{transform:scaleY(.94);animation-timing-function:ease-out}
+  22%{transform:translate(-8%,-12%) rotate(-7deg);animation-timing-function:ease-in}
+  72%{transform:translate(8%,-12%) rotate(7deg);animation-timing-function:ease-in}
 }
-@keyframes qq-guga-nod {
-  0%, 100% { transform: rotate(0); }
-  35% { transform: translateY(2px) rotate(5deg); }
-  65% { transform: rotate(-2deg); }
+@keyframes dab{
+  0%,100%{transform:rotate(4deg)}
+  20%,48%{transform:translateX(-8%) rotate(-13deg) scaleY(.89)}
+  62%,86%{transform:translateX(-4%) rotate(-6deg)}
+  73%{transform:translateX(-7%) rotate(-10deg) scaleY(.93)}
 }
-@keyframes qq-guga-bow {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  48% { transform: translateY(3px) scaleY(.91) rotate(3deg); }
+@keyframes hula{
+  0%,100%{transform:translateX(-17%) rotate(7deg)}
+  25%,75%{transform:translateY(4%)}
+  50%{transform:translateX(17%) rotate(-7deg)}
 }
-@media (prefers-reduced-motion: reduce) {
-  .qq-guga[data-state] { animation: none; }
+@keyframes maracas{
+  0%,100%{transform:rotate(-6deg)}
+  25%,75%{transform:translateY(-5%)}
+  50%{transform:rotate(6deg)}
+}
+@keyframes freeze{
+  0%,25%,100%{transform:rotate(0)}
+  33%{transform:rotate(-14deg)}
+  65%,88%{transform:rotate(360deg)}
+  94%{transform:rotate(368deg)}
+}
+@keyframes sing{
+  0%,100%{transform:translateX(-6%) rotate(-4deg)}
+  22%,72%{transform:translateY(-6%) scale(1.05)}
+  45%{transform:translateX(9%) rotate(9deg)}
+}
+@keyframes bon{
+  0%,100%{transform:translateX(-13%) rotate(-6deg)}
+  25%,75%{transform:translateY(-8%)}
+  50%{transform:translateX(13%) rotate(7deg)}
+}
+@keyframes hiphop{
+  0%,100%{transform:translateX(-6%) rotate(-5deg)}
+  22%,73%{transform:scale(1.04,.89)}
+  46%{transform:translateX(6%) rotate(6deg)}
+}
+@keyframes flamenco{
+  0%,100%{transform:rotate(-9deg)}
+  25%,49%{transform:translateX(9%) rotate(10deg)}
+  58%,76%{transform:translateY(-5%) rotate(4deg)}
+  67%,85%{transform:scaleY(.94)}
+}
+@keyframes skate{
+  0%,100%{transform:translateX(28%) rotate(6deg)}
+  45%{transform:translate(-28%,-4%) rotate(-8deg)}
+  55%{transform:translateX(-28%) rotate(3deg)}
+}
+@keyframes riff{
+  0%,100%{transform:rotate(-8deg)}
+  33%{transform:rotate(7deg) scaleY(.91)}
+  60%{transform:rotate(-1deg)}
+  78%{transform:rotate(4deg) scaleY(.95)}
+}
+@keyframes magic{
+  0%,100%{transform:translateY(4%) rotate(4deg)}
+  20%{transform:scaleY(.88) rotate(-4deg)}
+  45%,67%{transform:translateY(-12%) rotate(-9deg)}
+  83%{transform:translateY(-4%) rotate(6deg)}
 }
