@@ -1,21 +1,28 @@
-# Quick Quiz / 星ぐがちゃん素材
+# ほしぐがちゃんの素材と動作
 
-| 画面 | PNG | 動き |
+[Quick Quiz](../../README.md) の画面上部には横長の画像を使います。タップすると星が広がります。
+
+| 場面 | 素材 | 動作 |
 | --- | --- | --- |
-| 問題文 | assets/question.png | 小さく左右にゆれる（ループ） |
-| 正解 | assets/correct.png | ○の札を持ってぴょん（1回） |
-| 不正解 | assets/incorrect.png | ×の札を持って小さく左右に振る（1回） |
-| 解説 | assets/explanation.png | かるくうなずく（1回） |
-| 成績表 | assets/results.png | おじぎ（1回） |
-| アプリアイコン | assets/icon.png | QQの静止画 |
+| 分野選択 | [morning.png](assets/morning.png) | 朝の机でお出迎え |
+| 出題 | [day.png](assets/day.png) | 「？」のカードを持つ |
+| 回答後 | [answer.png](assets/answer.png) | 黒板の前で解説。問題文と選択肢の位置を維持 |
+| 正誤・解説 | [correct.png](assets/correct.png)・[incorrect.png](assets/incorrect.png)・[explanation.png](assets/explanation.png) | 判定と解説のテキストの横に表示 |
+| 今回の結果 | [score0.png](assets/score0.png)・[score1.png](assets/score1.png)・[sunset.png](assets/sunset.png) | 正答率で切り替え |
+| 成績表 | [night.png](assets/night.png) | 夜の机で採点 |
 
-## Webで使う場合
+## 結果の11種類
 
-`guga-motion.css` を読み込み、表示中の状態に応じて PNG と `data-state` を一緒に切り替えます。
+score0.png と score1.png はそれぞれ上から順に5場面を収めた縦長画像です。前者は0〜40％台、後者は50〜90％台に対応します。例えば3問中2問正解なら表示は67％、画像は60％台のものです。全問正解のときだけ sunset.png を使います。
 
-```html
-<link rel="stylesheet" href="guga-motion.css">
-<img class="qq-guga" data-state="correct" src="assets/correct.png" alt="">
-```
+## ダンスの15種類
 
-同じ結果が続いても反応を再生するには、問題ID＋状態をキーにして画像要素を作り直します。これらの動きは画像全体にかける軽いCSS演出で、ペットのスプライトアニメーションとは別です。正誤や得点は画像だけに任せず、画面のテキストでも伝えます。OSの「視差効果を減らす」等に従って動きをオフにします。
+| 素材 | ポーズ |
+| --- | --- |
+| [dance0.png](assets/dance0.png)・[dance1.png](assets/dance1.png)・[dance2.png](assets/dance2.png) | ジャンプ、左右の揺れ、ステップ |
+| [encore.png](assets/encore.png) | チア、ダブ、フラ、マラカス、ブレイクダンス、ボーカル |
+| [festival.png](assets/festival.png) | 盆踊り、ヒップホップ、フラメンコ、スケート、ギター、マジック |
+
+出題中は下に60px以上の空きがある場合に踊ります。2.4秒ごとに自動でポーズが変わり、タップすると星が広がって次のポーズに進みます。回答時にダンスを終了し、その場所に正誤と解説を表示します。
+
+[app.js](../../app.js) の dance が画像を選び、[guga-motion.css](guga-motion.css) が動きを指定します。encore.png と festival.png は横3列・縦2行の透過画像です。差し替えるときは各マスの内側に全身を収めます。端末から動きを減らす設定が通知されると、自動ダンスと星の演出を止め、タップによるポーズ切り替えだけを残します。

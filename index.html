@@ -9,10 +9,10 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f4fc;color:#201b39;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
-main{width:min(92%,510px);margin:6vh auto}
-header{display:flex;align-items:center;gap:10px;font:bold italic 22px system-ui;margin:0 0 20px 6px}
-header span{color:var(--accent)}
-section{background:white;border-radius:26px;padding:clamp(20px,5vw,36px);box-shadow:0 14px 46px #29225110}
+
+
+
+
 h1{font-size:clamp(21px,5vw,26px);line-height:1.5;margin:16px 0 24px}
 small{color:var(--accent);font-weight:750;letter-spacing:.08em}
 progress{width:100%;height:9px;accent-color:var(--accent)}
@@ -22,9 +22,9 @@ button:disabled{cursor:default;opacity:1}
 .action{background:var(--accent);color:white;border-color:transparent;text-align:center;margin-top:22px}
 .good{background:#def8ed;color:#09583d;border-color:#48b58d}
 .bad{background:#ffefef;color:#932437;border-color:#e59098}
-.intro{text-align:center;padding-block:48px}
-.intro h1{font-size:32px;margin-bottom:8px}
-.mark{margin:0 auto 30px;background:var(--accent);color:white;width:96px;border-radius:28px;font:bold 80px/96px system-ui;transform:rotate(-9deg);box-shadow:7px 7px #ffcf57}
+
+
+
 .chosen{border-color:var(--accent);background:#f4f2ff;color:var(--accent)}
 button span,.clock,.row b{float:right;font-variant-numeric:tabular-nums}
 .note,.entry{font-size:13px;color:#625e78}
@@ -33,7 +33,7 @@ button span,.clock,.row b{float:right;font-variant-numeric:tabular-nums}
 .row{margin-top:16px;font-weight:600}
 .history{font-size:18px;margin-bottom:6px}
 .entry{padding:10px 0;border-top:1px solid #eee}
-.app-icon{display:block;width:42px;height:42px;object-fit:contain;border-radius:10px}
+
 .quiz-art{display:block;object-fit:contain;margin:0 auto}
 .quiz-art[data-state="question"]{width:88px;height:88px;margin-block:12px 0}
 .quiz-art[data-state="results"]{width:116px;height:116px;margin:4px auto 12px}
@@ -43,9 +43,65 @@ button span,.clock,.row b{float:right;font-variant-numeric:tabular-nums}
 .feedback-line h2,.feedback-line p{margin:0}
 .feedback-line h2{font-size:18px}
 .feedback-line+.feedback-line{margin-top:8px}
-@media(max-width:550px){main{margin:24px auto}}
+
+
+main{margin:0 auto;max-width:600px}
+section{padding:14px 16px;min-height:100vh;min-height:100dvh;background:linear-gradient(var(--tint,#e8edff),#f5f4fc 85%);overflow:hidden}
+section[data-page=home]{--tint:#ffe9d7}
+section[data-page=result]{--tint:#ffdfeb}
+section[data-page=report]{--tint:#e7dbfc}
+.link{background:transparent}
+.tip{background:#ffffffb3}
+.scene{position:relative;aspect-ratio:2.5;margin:-14px -16px 12px;cursor:pointer;overflow:hidden;background:#eee8fc}
+.scene img{width:100%;height:100%;display:block}
+.scene i,.scene:before,.scene:after{content:'';position:absolute;background:#fff9b7;width:18px;height:18px;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);opacity:0;pointer-events:none}
+.scene:before{top:20%;left:17%}
+.scene:after{top:12%;left:80%;animation-delay:1.4s!important}
+@media(prefers-reduced-motion:no-preference){
+.scene:before,.scene:after{animation:glint 3.8s infinite ease-in-out}
+@keyframes glint{0%,42%,100%{opacity:0;transform:scale(.15)}20%{opacity:1;transform:scale(1.1) rotate(90deg)}}
+}
+h1{font-size:20px;line-height:1.4;margin:8px 0 12px}
+.subjects{display:grid;grid-template-columns:1fr;gap:6px}
+.subjects button{margin:0;font-size:16px;padding:9px 14px;display:flex;align-items:center;justify-content:space-between}
+@media(max-height:740px){.subjects{gap:4px}.subjects button{padding:6px 12px;min-height:44px}[data-page=home]{padding-bottom:4px}[data-page=home] .action{margin-top:8px}}
+.subjects span{font-size:12px;color:#665e81;white-space:nowrap}
+button{min-height:46px;padding:9px 12px;margin-top:7px;line-height:1.45}
+.action{margin-top:12px}
+.link{margin-top:2px}
+progress{display:block;margin:5px 0}
+.row{margin-top:8px;font-size:14px}
+.score{font-size:36px;display:inline-block;margin:0 12px 0 0;vertical-align:middle;color:var(--accent)}
+[data-page=report] strong:first-of-type{display:block;font-size:13px}
+.tip{margin:6px 0 10px;color:#5031aa;background:#f4f0ff;border-radius:12px;padding:8px;font-size:14px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+.feedback-line p{font-size:15px;line-height:1.5}
+@media(max-height:740px){.scene{margin-bottom:6px}.row{margin-top:4px}h1{font-size:18px;margin:5px 0 8px}button{padding-block:6px;min-height:44px}.answer-feedback{margin-top:10px}}
+
+.feedback-line{grid-template-columns:76px minmax(0,1fr)}
+.feedback-line .quiz-art{width:76px;height:76px}
+[data-page=report] .row{line-height:1.35}
+[data-page=report] progress{height:7px;margin:3px 0 5px}
+[data-page=report] .action{margin-top:2px}
+@media(max-height:740px){
+[data-page=report] .row{margin-top:2px}
+[data-page=report] .tip{margin:4px 0;padding:5px}
+[data-page=report] h1{margin:0 0 4px}
+[data-page=report] .score{font-size:30px}
+}
+[data-page=result] small{display:block;line-height:1.4}
+[data-page=result] .row{margin-top:6px}
+[data-answered] .feedback-line{grid-template-columns:60px minmax(0,1fr)}
+[data-answered] .feedback-line .quiz-art{width:60px;height:60px}
+[data-answered] .feedback-line+.feedback-line{margin-top:2px}
+[data-page=home],[data-page=report]{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.dock{position:fixed;z-index:3;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(568px,calc(100% - 24px));display:flex;gap:6px;padding:6px;background:#fffe;border-radius:21px;box-shadow:0 5px 24px #34197e33}
+section .dock button,[data-page] .dock .action{margin:0;min-height:48px;font-size:clamp(13px,4vw,16px);padding:6px 4px}
+.dock .link{background:#eee9ff}
+button.tip{text-align:center;border:1px solid #ccbaff}
+html{scroll-padding-bottom:88px}
 </style>
-<main><header><img class="app-icon" src="mascot/hoshiguga/assets/icon.png" width="42" height="42" alt=""><div>Quick <span>Quiz</span></div></header><section aria-live="polite">quiz.js の内容を確認してください。</section></main>
+<main><section aria-live="polite">quiz.js の内容を確認してください。</section></main>
 <script src="quiz.js"></script>
 <script>
 const panel=document.querySelector('section')
