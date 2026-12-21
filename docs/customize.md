@@ -46,3 +46,7 @@ index.html を開き、「全分野」が2問、「割合」「平均」が各1�
 [AndroidManifest.xml](../android/AndroidManifest.xml) の package を固有の値（例：jp.tkwebse.quickquiz.arithmetic）に、android:label を端末上の表示名に変更します。activity の android:name は既存の Java クラスを指すためそのままにします。
 
 [アイコン](../art/README.md)を設定して[ビルド](../android/README.md)します。出力名は資格にかかわらず QuickQuiz-FE.apk です。複数の資格を作るときは、次のビルドの前に成果物を別名で保存してください。
+
+## V2 の問題ID
+
+各問題に教材内で重複しない固定の文字列 id を付けると、並び替えや誤字修正後も苦手問題の記録を維持できます。別の問題に同じIDを再利用しないでください。省略時は分野名と問題文の組で識別するため、どちらかを変えると別問題として扱います。

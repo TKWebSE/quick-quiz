@@ -100,6 +100,12 @@ section .dock button,[data-page] .dock .action{margin:0;min-height:48px;font-siz
 .dock .link{background:#eee9ff}
 button.tip{text-align:center;border:1px solid #ccbaff}
 html{scroll-padding-bottom:88px}
+button.weak{margin:8px 0 10px;background:#fff1d5;border-color:#f3ba50;color:#693900;text-align:center}
+button.weak:disabled{background:#ffffff80;color:#665e81;border:1px dashed #b9afce}
+@media(max-height:740px){
+  [data-page=home] .weak{margin:4px 0 6px}
+  [data-page=home] .subjects{gap:3px}
+}
 </style>
 <main><section aria-live="polite">quiz.js の内容を確認してください。</section></main>
 <script src="quiz.js"></script>
