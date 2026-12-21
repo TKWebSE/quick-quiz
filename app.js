@@ -232,11 +232,48 @@ function clear(){
   panel.replaceChildren()
   window.scrollTo(0,0)
 }
+// V1 stored only subject and correctness. Its bundled exercises had a fixed order.
+const originalOrder=[
+  ['数学','fe-binary','fe-coin','fe-mean'],
+  ['アルゴリズム','fe-stack','fe-search'],
+  ['データベース','fe-where','fe-primary'],
+  ['ネットワーク','fe-dns'],
+  ['マネジメント','fe-path'],
+  ['ストラテジ','fe-swot']
+].flatMap(([subject,...ids])=>ids.map(questionId=>({subject,questionId})))
+
+function legacyOrder(row){
+  if(id!=='fe-a-sample-v1'||row.answers.some(a=>a.questionId))return []
+  const order=originalOrder.filter(q=>row.name==='全分野'||row.name===q.subject)
+  if(order.length!==row.answers.length||order.some((q,i)=>q.subject!==row.answers[i].subject))return []
+  return order
+}
+const questionId=q=>q?.id||JSON.stringify([q?.subject,q?.question])
+function weakQuestions(){
+  const latest=new Map()
+  for(const row of historyRows){
+    const legacy=legacyOrder(row)
+    row.answers.forEach((a,i)=>{
+      const key=a.questionId||legacy[i]?.questionId
+      if(key&&!latest.has(key))latest.set(key,a.ok)
+    })
+  }
+  return questions.filter(q=>latest.get(questionId(q))===false)
+}
+let reviewing=false
+function reviewButton(){
+  const pending=weakQuestions()
+  const b=add('button',pending.length?'苦手問題　'+pending.length+'問を解く　→':'苦手問題　0問','weak')
+  b.disabled=!pending.length
+  b.onclick=()=>begin(pending)
+  return b
+}
 function home(){
   screenName='home'
   clear()
   scene('morning')
   add('h1',title)
+  reviewButton()
   const grid=add('div','','subjects')
   for(const subject of ['',...groups]){
     const list=questions.filter(q=>!subject||q.subject===subject)
@@ -255,12 +292,13 @@ function home(){
       }
     }
   }
-  action('練習を始める',begin)
+  action('練習を始める',()=>begin())
   add('button','成績表を見る','link').onclick=report
-  dock(...panel.querySelectorAll(':scope > button'))
+  dock(...panel.querySelectorAll(':scope > .action,:scope > .link'))
 }
-function begin(){
-  items=questions.filter(q=>!selected||q.subject===selected)
+function begin(pending){
+  reviewing=Boolean(pending)
+  items=pending||questions.filter(q=>!selected||q.subject===selected)
   index=0
   answers=[]
   start=Date.now()
@@ -275,7 +313,7 @@ function show(){
   const tick=()=>clock.textContent='◷ '+time(elapsed())
   tick()
   interval=setInterval(tick,500)
-  add('small',q.subject+'　 /　 第 '+(index+1)+' 問 ・ 全 '+items.length+' 問')
+  add('small',(reviewing?'苦手・':'')+q.subject+'　 /　 第 '+(index+1)+' 問 ・ 全 '+items.length+' 問')
   const bar=add('progress','')
   bar.max=items.length
   bar.value=index+1
@@ -288,7 +326,7 @@ function show(){
     const b=add('button',(i+1)+'　'+choice)
     b.onclick=()=>{
       const ok=choice===q.answer
-      answers.push({subject:q.subject,ok})
+      answers.push({questionId:questionId(q),subject:q.subject,ok})
       buttons.forEach((btn,j)=>{
         btn.disabled=true
         if(q.choices[j]===q.answer) btn.className='good'
@@ -301,7 +339,7 @@ function show(){
       if(answers.length===items.length){
         clearInterval(interval)
         tick()
-        historyRows.unshift({date:Date.now(),name:selected||'全分野',seconds:elapsed(),answers})
+        historyRows.unshift({date:Date.now(),name:reviewing?'苦手問題':selected||'全分野',seconds:elapsed(),answers})
         try{
           if(nativeScores){
             if(!nativeScores.save(key,JSON.stringify(historyRows[0])))persistent=false
@@ -342,6 +380,8 @@ function result(){
   resultScene(r.answers)
   add('div','◷ '+time(r.seconds),'clock')
   stats(r.answers)
+  if(weakQuestions().length)reviewButton()
+  else if(reviewing)add('p','苦手問題をすべてクリア！','tip')
   if(!persistent)add('p','成績はこの画面を閉じるまで保持されます。')
   action('成績表を見る',report)
   add('button','分野選択に戻る','link').onclick=home
@@ -351,6 +391,7 @@ function report(){
   clear()
   add('h1','成績表')
   scene('night')
+  reviewButton()
   const attempts=historyRows.flatMap(r=>r.answers)
   const misses=attempts.filter(a=>!a.ok)
   const suggestion=groups.map(name=>({name,n:misses.filter(a=>a.subject===name).length})).sort((a,b)=>b.n-a.n)[0]
@@ -376,7 +417,8 @@ function report(){
   dock(panel.lastElementChild)
 }
 const invalid=questions.findIndex(q=>!q.subject?.trim()||!q.question?.trim()||!Array.isArray(q.choices)||q.choices.length<2||new Set(q.choices).size!==q.choices.length||!q.choices.includes(q.answer))
-if(invalid>=0||!questions.length||!id) panel.textContent='quiz.js のIDと問題データを確認してください。'+(invalid>=0?' 第'+(invalid+1)+'問':'')
+if(new Set(questions.map(questionId)).size!==questions.length)panel.textContent='問題IDが重複しています。quiz.js を確認してください。'
+else if(invalid>=0||!questions.length||!id) panel.textContent='quiz.js のIDと問題データを確認してください。'+(invalid>=0?' 第'+(invalid+1)+'問':'')
 else home()
 
 function quizBack(){
