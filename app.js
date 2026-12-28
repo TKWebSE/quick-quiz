@@ -101,6 +101,7 @@ function mascot(state,parent=panel){
 }
 function feedback(ok,q){
   const group=add('div','','answer-feedback')
+  group.dataset.correct=ok
   const lines=[
     [ok?'correct':'incorrect','h2',ok?'正解！':'不正解。正解は「'+q.answer+'」'],
     ['explanation','p',q.explanation||''],
@@ -323,7 +324,11 @@ function show(){
   answerBanner.src='mascot/hoshiguga/assets/answer.png'
   add('h1',q.question)
   const buttons=q.choices.map((choice,i)=>{
-    const b=add('button',(i+1)+'　'+choice)
+    const b=add('button',choice)
+    b.dataset.choice=i+1
+    const badge=document.createElement('b')
+    badge.textContent=i+1
+    b.prepend(badge)
     b.onclick=()=>{
       const ok=choice===q.answer
       answers.push({questionId:questionId(q),subject:q.subject,ok})
@@ -331,6 +336,11 @@ function show(){
         btn.disabled=true
         if(q.choices[j]===q.answer) btn.className='good'
         else if(btn===b) btn.className='bad'
+        if(btn.className){
+          const right=btn.className==='good'
+          btn.firstElementChild.textContent=right?'✓':'×'
+          btn.setAttribute('aria-label',(right?'正解':'不正解')+' '+(j+1)+' '+q.choices[j])
+        }
       })
       panel.dataset.answered='true'
       disposeDance?.()

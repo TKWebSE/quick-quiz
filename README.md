@@ -93,3 +93,13 @@ Android では旧版をアンインストールせず、同じ署名の V2 を�
 | [app.js](app.js) | 出題、採点、タイマー、履歴集計、ダンス |
 | [MainActivity.java](android/MainActivity.java) | WebView、SQLite、Android の戻る操作 |
 | [build.ps1](android/build.ps1) | 教材と画像の同梱、APK の生成・署名・検証 |
+
+## 共通 UI の更新
+
+上の操作ガイドは更新前の画像です。分野の選択は丸印、回答後の正誤は ✓ と × でも示します。幅 540px 以上では分野が2列になります。操作バーは背景ぼかしに非対応の環境でも使えます。ボタンと履歴の開閉は高さ 44px 以上で、動きを減らす設定では押下時の縮小と解説のアニメーションを省きます。外部通信や新しいライブラリは不要です。
+
+| 分野選択 | 回答 | 解説 | 結果 | 成績と履歴 |
+| --- | --- | --- | --- | --- |
+| ![](docs/controls/home360.jpg) | ![](docs/controls/quiz360.jpg) | ![](docs/controls/wrong360.jpg) | ![](docs/controls/result360.jpg) | ![](docs/controls/report360.jpg) |
+
+[PC の分野選択](docs/controls/home1280.jpg) ｜ オフラインの Chromium で index.html を開き、360×640（動きを減らす）と 1280×900 で同梱の数学を ①→④→① と回答。2問正解、履歴1件、再読み込み後に苦手問題を②で全問クリアするところまで確認しました。長い解説や履歴はスクロールしてください。Android 実機の WebView、SQLite の実機保存、署名済み APK は今回未確認です。

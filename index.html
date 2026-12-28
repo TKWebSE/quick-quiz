@@ -17,7 +17,7 @@ h1{font-size:clamp(21px,5vw,26px);line-height:1.5;margin:16px 0 24px}
 small{color:var(--accent);font-weight:750;letter-spacing:.08em}
 progress{width:100%;height:9px;accent-color:var(--accent)}
 button{font:inherit;font-weight:700;color:inherit;background:white;display:block;width:100%;padding:14px;border:2px solid #e6e4ef;border-radius:14px;margin-top:10px;cursor:pointer;text-align:left}
-button:enabled:hover{border-color:var(--accent)}
+@media(hover:hover){button:enabled:hover{border-color:var(--accent)}}
 button:disabled{cursor:default;opacity:1}
 .action{background:var(--accent);color:white;border-color:transparent;text-align:center;margin-top:22px}
 .good{background:#def8ed;color:#09583d;border-color:#48b58d}
@@ -105,6 +105,65 @@ button.weak:disabled{background:#ffffff80;color:#665e81;border:1px dashed #b9afc
 @media(max-height:740px){
   [data-page=home] .weak{margin:4px 0 6px}
   [data-page=home] .subjects{gap:3px}
+}
+/* Shared controls. Keep mascot buttons independent. */
+button:not(.dancer),summary{min-height:44px;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.subjects button,button[data-choice]{
+  display:flex;align-items:center;gap:10px;justify-content:flex-start;
+  border-width:1px;box-shadow:0 2px 4px #29204209
+}
+.subjects button:before{
+  content:"";flex:none;width:14px;height:14px;border:2px solid #89859e;
+  border-radius:50%;background:white
+}
+.subjects .chosen:before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px white}
+.subjects .chosen{box-shadow:inset 0 0 0 1px var(--accent)}
+.subjects span{margin-left:auto;padding:2px 10px;border-radius:20px;background:#3320500d}
+.chosen span{background:var(--accent);color:white}
+button[data-choice] b{
+  flex:none;display:grid;place-items:center;width:28px;height:28px;
+  border-radius:10px;color:var(--accent);background:#f1eff9;font-size:14px
+}
+button.good b{background:#096448;color:white}
+button.bad b{background:#a32742;color:white}
+.answer-feedback,details{
+  background:#ffffffdb;border:1px solid white;border-radius:18px;
+  padding:0 12px;box-shadow:0 4px 16px #3020520a
+}
+.feedback-line+.feedback-line{border-top:1px solid #e6e4ef}
+.answer-feedback[data-correct=true] h2{color:#096448}
+.answer-feedback[data-correct=false] h2{color:#98263d}
+.dock{border:1px solid white;box-shadow:0 6px 22px #28194724,0 1px 4px #28194712}
+@supports(backdrop-filter:blur(12px)){
+  .dock{background:#ffffffcb;backdrop-filter:blur(12px)}
+}
+.action{background-image:linear-gradient(#ffffff16,transparent);box-shadow:inset 0 1px #ffffff42,0 3px 6px #24105022}
+button.weak:enabled{background:linear-gradient(110deg,#fff8e8,#ffe5ae)}
+button.weak:disabled{border-style:solid;border-color:#ded8d1}
+.score,.row,.clock{font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:8px}
+.row b{white-space:nowrap}
+progress{appearance:none;border:0;border-radius:20px;overflow:hidden;background:#dfddea}
+progress::-webkit-progress-bar{background:#dfddea}
+progress::-webkit-progress-value{background:var(--accent);border-radius:20px}
+progress::-moz-progress-bar{background:var(--accent);border-radius:20px}
+details{margin-top:12px}
+@media(min-width:540px){
+  .subjects{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .subjects button:first-child{grid-column:1/-1}
+}
+@media(min-width:680px){
+  main{box-shadow:0 0 60px #32275512}
+  section{padding-inline:28px}
+  .scene{margin-inline:-28px}
+  .dock{width:552px}
+}
+@media(prefers-reduced-motion:no-preference){
+  button:not(.dancer){transition:transform .12s,border-color .16s}
+  button:not(.dancer):enabled:active{transform:scale(.985)}
+  .answer-feedback{animation:reveal .18s ease-out}
+  @keyframes reveal{from{opacity:.5;transform:translateY(4px)}}
 }
 </style>
 <main><section aria-live="polite">quiz.js の内容を確認してください。</section></main>
