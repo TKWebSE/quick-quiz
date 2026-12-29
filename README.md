@@ -103,3 +103,17 @@ Android では旧版をアンインストールせず、同じ署名の V2 を�
 | ![](docs/controls/home360.jpg) | ![](docs/controls/quiz360.jpg) | ![](docs/controls/wrong360.jpg) | ![](docs/controls/result360.jpg) | ![](docs/controls/report360.jpg) |
 
 [PC の分野選択](docs/controls/home1280.jpg) ｜ オフラインの Chromium で index.html を開き、360×640（動きを減らす）と 1280×900 で同梱の数学を ①→④→① と回答。2問正解、履歴1件、再読み込み後に苦手問題を②で全問クリアするところまで確認しました。長い解説や履歴はスクロールしてください。Android 実機の WebView、SQLite の実機保存、署名済み APK は今回未確認です。
+
+### 選択肢の読み上げと自動テスト
+
+選択肢には「選択肢1番、18」のように番号と本文を区切った読み上げ名を設定しています。回答後は「正解」「不正解」を先頭に付け、正解は ✓ と実線、誤答は × と破線で示します。上の画像は枠線変更前のものです。
+
+GitHub Actions は main 宛ての PR と main への push で JavaScript の構文と同梱サンプルを検査します。手元では Python の仮想環境で以下を実行します。
+
+```sh
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python tests/offline.py
+```
+
+セットアップには通信が必要です。テストは通信を切った新規ブラウザ環境で index.html を開き、360×640 と 1280×900 で読み上げ名、正誤の枠と記号、成績、履歴、苦手問題の再挑戦を確認します。教材を変更した場合はテストの解答例も更新してください。実際の音声（TalkBack 等）、Android 実機の WebView・SQLite、署名 APK は検証対象外です。
