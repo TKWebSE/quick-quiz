@@ -1,7 +1,7 @@
 name: Offline quiz
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/quick-quiz-10]
   push:
     branches: [main]
 
@@ -19,3 +19,7 @@ jobs:
       - run: node --check app.js && node --check quiz.js
       - run: python -m pip install playwright==1.51.0
       - run: QUIZ_CHROMIUM="$(command -v google-chrome)" python tests/offline.py
+      - run: |
+          export QUIZ_CHROMIUM="$(command -v google-chrome)"
+          python tests/speaker.py
+          python tests/effects.py

@@ -32,6 +32,64 @@ speaker.onclick=()=>{
 }
 renderSound()
 panel.before(speaker)
+const volumeKey='quick-quiz:volume:v1'
+let volume=25
+try{
+  const saved=Number(localStorage.getItem(volumeKey))
+  if(saved>=1 && saved<=100)volume=saved
+}catch{}
+function volumeControl(){
+  const label=add('label','効果音の音量','volume')
+  const slider=document.createElement('input')
+  slider.type='range'
+  slider.min=1
+  slider.max=100
+  slider.value=volume
+  const level=document.createElement('output')
+  level.value=volume+'%'
+  slider.oninput=()=>{
+    volume=Number(slider.value)
+    level.value=volume+'%'
+    try{localStorage.setItem(volumeKey,volume)}catch{}
+  }
+  label.append(slider,level)
+}
+let audioContext
+const playing=new Set()
+function stopEffects(){
+  for(const voice of playing)voice.disconnect()
+  playing.clear()
+}
+window.addEventListener('quizmute',stopEffects)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopEffects()})
+function playAnswer(ok){
+  if(!soundEnabled || document.hidden)return
+  try{
+    stopEffects()
+    if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)()
+    const ctx=audioContext
+    if(ctx.state==='suspended')ctx.resume().catch(stopEffects)
+    const start=ctx.currentTime
+    // A short rising bubble burst or a soft falling pair. No sound files.
+    const pulses=ok?[540,680,835,1070]:[375,305]
+    pulses.forEach((hz,i)=>{
+      const at=start+i*(ok ? .063 : .115)
+      const end=at+(i===pulses.length-1 ? .155 : .085)
+      const voice=ctx.createOscillator()
+      const envelope=ctx.createGain()
+      voice.frequency.setValueAtTime(hz*.89,at)
+      voice.frequency.exponentialRampToValueAtTime(hz,at+.024)
+      envelope.gain.setValueAtTime(0,at)
+      envelope.gain.linearRampToValueAtTime(volume*.0012,at+.009)
+      envelope.gain.exponentialRampToValueAtTime(.00001,end)
+      voice.connect(envelope).connect(ctx.destination)
+      playing.add(voice)
+      voice.onended=()=>{playing.delete(voice);voice.disconnect();envelope.disconnect()}
+      voice.start(at)
+      voice.stop(end)
+    })
+  }catch{stopEffects()} // Audio support is optional.
+}
 
 function resultScene(rows){
   const tier=rows.every(a=>a.ok)?10:Math.min(9,Math.floor(parseInt(percent(rows),10)/10))
@@ -316,6 +374,7 @@ function home(){
       }
     }
   }
+  volumeControl()
   action('練習を始める',()=>begin())
   add('button','成績表を見る','link').onclick=report
   dock(...panel.querySelectorAll(':scope > .action,:scope > .link'))
@@ -371,6 +430,7 @@ function show(){
       disposeDance?.()
       panel.querySelector('.scene img').replaceWith(answerBanner)
       feedback(ok,q)
+      playAnswer(ok)
       if(answers.length===items.length){
         clearInterval(interval)
         tick()
