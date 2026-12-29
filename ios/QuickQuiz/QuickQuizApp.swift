@@ -42,7 +42,13 @@ final class QuizController: UIViewController, WKNavigationDelegate, WKUIDelegate
             return
         }
         // Only bundled files are needed. Block remote requests, including subresources.
-        let rules = #"[{"trigger":{"url-filter":"^(https?|wss?)://"},"action":{"type":"block"}}]"#
+        // WebKit content filters do not support regex alternation.
+        let rules = """
+        [
+          {"trigger":{"url-filter":"^https?://"},"action":{"type":"block"}},
+          {"trigger":{"url-filter":"^wss?://"},"action":{"type":"block"}}
+        ]
+        """
         WKContentRuleListStore.default().compileContentRuleList(
             forIdentifier: "LocalQuiz", encodedContentRuleList: rules
         ) { [weak self] list, _ in
@@ -52,6 +58,23 @@ final class QuizController: UIViewController, WKNavigationDelegate, WKUIDelegate
             self.web.loadFileURL(entry, allowingReadAccessTo: entry.deletingLastPathComponent())
         }
     }
+
+    #if targetEnvironment(simulator)
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard ProcessInfo.processInfo.arguments.contains("--check-quiz") else { return }
+        let ready = """
+        document.querySelector('h1')?.textContent === '計算クイズ' &&
+        document.querySelectorAll('.subjects button').length === 3 &&
+        document.querySelector('.scene img')?.naturalWidth > 0 &&
+        document.querySelector('.dock .action')?.offsetHeight >= 44
+        """
+        webView.evaluateJavaScript(ready) { value, _ in
+            guard value as? Bool == true else { return }
+            let marker = FileManager.default.temporaryDirectory.appendingPathComponent("quiz-ready")
+            try? Data("ready".utf8).write(to: marker)
+        }
+    }
+    #endif
 
     private func showFailure() {
         let label = UILabel()

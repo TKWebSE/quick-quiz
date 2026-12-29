@@ -9,7 +9,7 @@ jobs:
   simulator:
     if: github.event.repository.private == false
     runs-on: macos-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -33,9 +33,15 @@ jobs:
           device=$(xcrun simctl create QuizTest com.apple.CoreSimulator.SimDeviceType.iPhone-16)
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" "$APP"
-          xcrun simctl launch "$device" jp.tkwebse.quickquiz
-          sleep 12
+          data=$(xcrun simctl get_app_container "$device" jp.tkwebse.quickquiz data)
+          xcrun simctl launch "$device" jp.tkwebse.quickquiz --check-quiz
+          for attempt in {1..60}; do
+            [ ! -f "$data/tmp/quiz-ready" ] || break
+            sleep 1
+          done
+          sleep 2
           xcrun simctl io "$device" screenshot "$RUNNER_TEMP/home.png"
           sips -Z 900 -s format jpeg -s formatOptions 85 "$RUNNER_TEMP/home.png" --out "$RUNNER_TEMP/home.jpg"
           # Transfer only this public synthetic preview through the build log.
           base64 -i "$RUNNER_TEMP/home.jpg" -b 1024 | sed 's/^/QUIZ_PREVIEW:/'
+          test -f "$data/tmp/quiz-ready"
