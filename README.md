@@ -6,6 +6,10 @@
 
 [教材を差し替える](docs/customize.md) ｜ [Android 版をビルドする](android/README.md) ｜ [要件定義書](requirements.md) ｜ [ほしぐがちゃんの素材](mascot/hoshiguga/README.md)
 
+## アプリの音（Android・iOS・Web）
+
+各画面の上部にある「🔇 オフ」を押すと「🔊 オン」に切り替わります。初回はミュートです。設定は端末の WebView またはブラウザの localStorage に保存し、保存できない環境ではその画面を開いている間だけ有効です。Android は DOM Storage を有効にし、成績には引き続き SQLite を使います。OS の音量や TalkBack・VoiceOver は変更しません。アプリ独自の音声は soundEnabled を確認し、quizmute で停止します。現時点ではアプリ内の自動読み上げはありません。確認コマンドは `python tests/speaker.py` です。
+
 ## V2 で間違えた問題だけを解く
 
 ホームか成績表の **「苦手問題」** を押すと、分野をまたいで最後に間違えた問題だけを解き直せます。対象が0問のときはボタンを押せません。

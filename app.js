@@ -10,6 +10,29 @@ try{historyRows=JSON.parse((nativeScores?nativeScores.read(key):localStorage.get
 const percent=a=>a.length?Math.round(100*a.filter(x=>x.ok).length/a.length)+'%':'未回答'
 const time=s=>[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
 const quietMotion=matchMedia('(prefers-reduced-motion: reduce)')
+// This control covers app audio only. Screen readers belong to the OS.
+const soundKey='quick-quiz:sound:v1'
+let soundEnabled=false
+try{soundEnabled=localStorage.getItem(soundKey)==='on'}catch{}
+const speaker=document.createElement('button')
+speaker.className='speaker'
+speaker.type='button'
+speaker.setAttribute('aria-label','アプリの音')
+function renderSound(){
+  speaker.setAttribute('aria-pressed',String(soundEnabled))
+  speaker.title=soundEnabled?'音あり（押してミュート）':'ミュート（押して音をオン）'
+  speaker.textContent=soundEnabled?'🔊 オン':'🔇 オフ'
+}
+speaker.onclick=()=>{
+  soundEnabled=!soundEnabled
+  renderSound()
+  try{localStorage.setItem(soundKey,soundEnabled?'on':'off')}catch{}
+  // Audio producers must stop immediately on mute and check the flag before playing.
+  if(!soundEnabled)window.dispatchEvent(new Event('quizmute'))
+}
+renderSound()
+panel.before(speaker)
+
 function resultScene(rows){
   const tier=rows.every(a=>a.ok)?10:Math.min(9,Math.floor(parseInt(percent(rows),10)/10))
   scene(tier===10?'sunset':'score'+Math.floor(tier/5),tier)
