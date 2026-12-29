@@ -165,6 +165,13 @@ details{margin-top:12px}
   .answer-feedback{animation:reveal .18s ease-out}
   @keyframes reveal{from{opacity:.5;transform:translateY(4px)}}
 }
+main{position:relative}
+.speaker{
+  position:absolute;z-index:2;top:8px;right:8px;width:auto;min-height:44px;
+  margin:0;padding:0 10px;font-size:13px;border:1px solid white;
+  border-radius:22px;background:#fffffff2;box-shadow:0 2px 8px #25163833
+}
+.speaker[aria-pressed=true]{color:var(--accent)}
 </style>
 <main><section aria-live="polite">quiz.js の内容を確認してください。</section></main>
 <script src="quiz.js"></script>
