@@ -327,6 +327,8 @@ function show(){
     const b=add('button',choice)
     b.dataset.choice=i+1
     const badge=document.createElement('b')
+    badge.setAttribute('aria-hidden','true')
+    b.setAttribute('aria-label','選択肢'+(i+1)+'番、'+choice)
     badge.textContent=i+1
     b.prepend(badge)
     b.onclick=()=>{
@@ -339,7 +341,7 @@ function show(){
         if(btn.className){
           const right=btn.className==='good'
           btn.firstElementChild.textContent=right?'✓':'×'
-          btn.setAttribute('aria-label',(right?'正解':'不正解')+' '+(j+1)+' '+q.choices[j])
+          btn.setAttribute('aria-label',(right?'正解':'不正解')+'、選択肢'+(j+1)+'番、'+q.choices[j])
         }
       })
       panel.dataset.answered='true'
