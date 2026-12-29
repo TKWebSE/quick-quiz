@@ -168,7 +168,9 @@ details{margin-top:12px}
 @media(prefers-reduced-motion:no-preference){
   button:not(.dancer){transition:transform .12s,border-color .16s}
   button:not(.dancer):enabled:active{transform:scale(.985)}
-  .answer-feedback{animation:reveal .18s ease-out}
+  .answer-feedback,[data-page=home] .subjects{animation:reveal .18s ease-out}
+  .subjects .chosen:before,button.good b,button.bad b{animation:confirmChoice .16s ease-out}
+  @keyframes confirmChoice{from{transform:scale(.82)}70%{transform:scale(1.06)}}
   @keyframes reveal{from{opacity:.5;transform:translateY(4px)}}
 }
 </style>
