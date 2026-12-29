@@ -297,7 +297,21 @@ function home(){
   add('button','成績表を見る','link').onclick=report
   dock(...panel.querySelectorAll(':scope > .action,:scope > .link'))
 }
+function markPractice(){
+  // The native Android back key calls quizBack directly.
+  if(nativeScores || history.state?.practice)return
+  try{history.pushState({practice:true},'')}catch{}
+}
+window.addEventListener('popstate',()=>{
+  if(screenName!=='show')return
+  quizBack()
+  if(screenName==='show')markPractice() // Cancelled. Keep Back available.
+})
+window.addEventListener('keydown',event=>{
+  if(screenName==='show' && event.key==='Escape' && !event.repeat)quizBack()
+})
 function begin(pending){
+  markPractice()
   reviewing=Boolean(pending)
   items=pending||questions.filter(q=>!selected||q.subject===selected)
   index=0
@@ -319,6 +333,9 @@ function show(){
   bar.max=items.length
   bar.value=index+1
   scene('day')
+  const leave=add('button','‹ 分野選択','leave')
+  leave.setAttribute('aria-label','分野選択（ホーム）に戻る')
+  leave.onclick=quizBack
   const answerBanner=new Image()
   answerBanner.alt='黒板で解説するほしぐがちゃん'
   answerBanner.src='mascot/hoshiguga/assets/answer.png'
@@ -438,5 +455,6 @@ function quizBack(){
   if(screenName==='show' && answers.length<items.length &&
      !confirm('練習を終了しますか？ 途中の回答は保存されません。'))return true
   home()
+  panel.querySelector('.chosen')?.focus({preventScroll:true})
   return true
 }
