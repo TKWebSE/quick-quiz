@@ -18,4 +18,10 @@ jobs:
           persist-credentials: false
       - run: node --check app.js && node --check quiz.js && node --check tests/fixture.js
       - run: python3.12 -m pip install --only-binary=":all:" --require-hashes -r tests/ci-requirements.txt
-      - run: QUIZ_CHROMIUM="$(command -v google-chrome)" python3.12 tests/offline.py
+      - name: Run available browser checks
+        run: |
+          export QUIZ_CHROMIUM="$(command -v google-chrome)"
+          python3.12 tests/offline.py
+          for script in tests/speaker.py tests/effects.py tests/leave.py; do
+            if [ -f "$script" ]; then python3.12 "$script"; fi
+          done
