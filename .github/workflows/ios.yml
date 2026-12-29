@@ -1,0 +1,41 @@
+name: iOS simulator
+on:
+  pull_request:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml', 'index.html', 'app.js', 'quiz.js', 'mascot/**']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    if: github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build without signing
+        working-directory: ios
+        run: |
+          curl -fsSL --retry 2 https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+          xcodebuild -quiet -scheme QuickQuiz -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/QuickQuiz.app"
+          for name in index.html quiz.js app.js mascot/hoshiguga/assets/icon.png; do
+            cmp "../$name" "$app/Quiz/$name"
+          done
+          echo "APP=$app" >> "$GITHUB_ENV"
+      - name: Launch synthetic course in a clean simulator
+        run: |
+          cp ios/sample.js "$APP/Quiz/quiz.js"
+          device=$(xcrun simctl create QuizTest com.apple.CoreSimulator.SimDeviceType.iPhone-16)
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$APP"
+          xcrun simctl launch "$device" jp.tkwebse.quickquiz
+          sleep 12
+          xcrun simctl io "$device" screenshot "$RUNNER_TEMP/home.png"
+          sips -Z 900 -s format jpeg -s formatOptions 85 "$RUNNER_TEMP/home.png" --out "$RUNNER_TEMP/home.jpg"
+          # Transfer only this public synthetic preview through the build log.
+          base64 -i "$RUNNER_TEMP/home.jpg" -b 1024 | sed 's/^/QUIZ_PREVIEW:/'

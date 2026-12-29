@@ -6,6 +6,10 @@
 
 [教材を差し替える](docs/customize.md) ｜ [Android 版をビルドする](android/README.md) ｜ [要件定義書](requirements.md) ｜ [ほしぐがちゃんの素材](mascot/hoshiguga/README.md)
 
+## iPhone・iPad 版
+
+[SwiftUI ＋ WKWebView の構成と署名なしビルド手順](ios/README.md)。教材はアプリ内に同梱し、履歴は端末ごとに保持します。実機、更新時の保存、VoiceOver、配布は未確認です。
+
 ## V2 で間違えた問題だけを解く
 
 ホームか成績表の **「苦手問題」** を押すと、分野をまたいで最後に間違えた問題だけを解き直せます。対象が0問のときはボタンを押せません。
