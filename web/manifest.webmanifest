@@ -1,0 +1,14 @@
+{
+  "name": "Quick Quiz",
+  "short_name": "Quick Quiz",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#5135cf",
+  "background_color": "#f5f4fc",
+  "lang": "ja",
+  "icons": [
+    {"src":"mascot/hoshiguga/assets/icon.png","sizes":"1254x1254","type":"image/png"}
+  ]
+}
