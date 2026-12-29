@@ -116,4 +116,8 @@ python -m playwright install chromium
 python tests/offline.py
 ```
 
-セットアップには通信が必要です。テストは通信を切った新規ブラウザ環境で index.html を開き、360×640 と 1280×900 で読み上げ名、正誤の枠と記号、成績、履歴、苦手問題の再挑戦を確認します。教材を変更した場合はテストの解答例も更新してください。実際の音声（TalkBack 等）、Android 実機の WebView・SQLite、署名 APK は検証対象外です。
+セットアップには通信が必要です。テストは通信を切った新規ブラウザ環境で index.html を開き、360×640 と 1280×900 で読み上げ名、正誤の枠と記号、成績、履歴、苦手問題の再挑戦を確認します。現行教材は全分野の初問で回答と解説の表示を確認します。別の一時フォルダにアプリをコピーして tests/fixture.js を教材にし、計算3問で誤・正・正、67%、再挑戦で全問クリアを独立した期待値として検証します。実際の音声（TalkBack 等）、Android 実機の WebView・SQLite、署名 APK は検証対象外です。
+
+CI は [actions/checkout v6.1.0](https://github.com/actions/checkout/releases/tag/v6.1.0) のコミットを固定し、Ubuntu 24.04 x86_64、Python 3.12 で [PyPI の Playwright](https://pypi.org/project/playwright/1.51.0/) と間接依存の wheel を SHA-256 で照合します。タグ移動や配布物の変更を検知するためです。ランナー内の Chrome、Node、OS のパッチ版は更新されます。
+
+更新時は公式リリースを確認し、git ls-remote https://github.com/actions/checkout.git refs/tags/v6.1.0 で対象タグのコミットを確認して workflow の SHA と版コメントを更新します。Python 側は同じ環境の空ディレクトリで `python -m pip download --only-binary=:all: playwright==1.51.0` の版を替え、`python -m pip hash *.whl` と PyPI の配布情報を照合し tests/ci-requirements.txt と上記手順を更新します。PR で両サイズの両テストを確認します。
