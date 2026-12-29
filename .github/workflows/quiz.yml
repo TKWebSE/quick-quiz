@@ -1,7 +1,7 @@
 name: Offline quiz
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/quick-quiz-10]
   push:
     branches: [main]
 
