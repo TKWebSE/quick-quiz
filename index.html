@@ -47,6 +47,12 @@ button span,.clock,.row b{float:right;font-variant-numeric:tabular-nums}
 
 main{margin:0 auto;max-width:600px}
 section{padding:14px 16px;min-height:100vh;min-height:100dvh;background:linear-gradient(var(--tint,#e8edff),#f5f4fc 85%);overflow:hidden}
+section[data-page=show]{position:relative}
+.leave{
+  position:absolute;top:8px;left:8px;min-height:44px;width:auto;
+  margin:0;padding:0 12px;font-size:14px;border-radius:22px;
+  background:#fffffff2;border:1px solid white;box-shadow:0 2px 8px #25163833
+}
 section[data-page=home]{--tint:#ffe9d7}
 section[data-page=result]{--tint:#ffdfeb}
 section[data-page=report]{--tint:#e7dbfc}
