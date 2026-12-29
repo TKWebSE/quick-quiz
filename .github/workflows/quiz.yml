@@ -10,13 +10,12 @@ permissions:
 
 jobs:
   chromium:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: node --check app.js && node --check quiz.js
       - run: python -m pip install playwright==1.51.0
-      - run: python -m playwright install --with-deps chromium
-      - run: python tests/offline.py
+      - run: QUIZ_CHROMIUM="$(command -v google-chrome)" python tests/offline.py
