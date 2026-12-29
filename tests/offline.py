@@ -1,11 +1,16 @@
-"""Exercise the bundled sample in a fresh offline browser context per viewport."""
+"""Exercise the current course and an independent fixture in a fresh offline browser context per viewport."""
 import os
+import shutil
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
 
-def exercise(browser, width, height):
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def exercise(browser, width, height, root):
     mobile = width == 360
     page = browser.new_page(
         viewport={"width": width, "height": height},
@@ -14,7 +19,7 @@ def exercise(browser, width, height):
     )
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto((Path(__file__).resolve().parents[1] / "index.html").as_uri())
+    page.goto((root / "index.html").as_uri())
 
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
@@ -23,17 +28,31 @@ def exercise(browser, width, height):
         page.wait_for_timeout(310)  # App ignores accidental taps for 260 ms.
         page.locator(".action").click()
 
-    page.locator(".subjects button").filter(has_text="数学").click()
+    if root == ROOT:
+        # Smoke test only. No assumptions about the course or its answer key.
+        button("練習を始める").click()
+        choices = page.locator("[data-choice]")
+        assert choices.count() >= 2
+        choices.first.click()
+        expect(page.locator(".answer-feedback h2")).to_be_visible()
+        expect(page.locator("button.good")).to_have_count(1)
+        expect(choices.first).to_be_disabled()
+        assert not errors, errors
+        page.close()
+        print(f"PASS course {width}x{height}")
+        return
+
+    page.locator(".subjects button").filter(has_text="計算").click()
     button("練習を始める").click()
     choices = page.locator("[data-choice]")
-    for i, value in enumerate(["18", "22", "24", "26"], 1):
+    for i, value in enumerate(["4", "5", "6", "7"], 1):
         expect(choices.nth(i - 1)).to_have_accessible_name(f"選択肢{i}番、{value}")
     before = choices.evaluate_all("els => els.map(e => e.offsetTop)")
-    first = button("選択肢1番、18")
+    first = button("選択肢1番、4")
     first.tap() if mobile else first.click()
     for label, style, symbol in [
-        ("不正解、選択肢1番、18", "dashed", "×"),
-        ("正解、選択肢2番、22", "solid", "✓"),
+        ("不正解、選択肢1番、4", "dashed", "×"),
+        ("正解、選択肢2番、5", "solid", "✓"),
     ]:
         choice = button(label)
         expect(choice).to_be_disabled()
@@ -48,6 +67,7 @@ def exercise(browser, width, height):
     advance()
     for number in [4, 1]:
         choices.nth(number - 1).click()
+        expect(page.locator(".answer-feedback")).to_have_attribute("data-correct", "true")
         advance()
     expect(page.locator(".score")).to_have_text("67%")
     button("成績表を見る").click()
@@ -55,17 +75,24 @@ def exercise(browser, width, height):
     expect(page.locator(".entry")).to_have_count(1)
     page.reload()
     page.locator(".weak").click()
-    button("選択肢2番、22").click()
+    button("選択肢2番、5").click()
     advance()
     expect(page.locator("section")).to_contain_text("すべてクリア")
     assert not errors, errors
     page.close()
-    print(f"PASS {width}x{height}")
+    print(f"PASS fixture {width}x{height}")
 
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("QUIZ_CHROMIUM"))
-        exercise(browser, 360, 640)
-        exercise(browser, 1280, 900)
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("index.html", "app.js"):
+                shutil.copyfile(ROOT / name, root / name)
+            shutil.copytree(ROOT / "mascot", root / "mascot")
+            shutil.copyfile(ROOT / "tests/fixture.js", root / "quiz.js")
+            for width, height in [(360, 640), (1280, 900)]:
+                exercise(browser, width, height, ROOT)
+                exercise(browser, width, height, root)
         browser.close()
