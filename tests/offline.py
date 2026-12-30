@@ -132,9 +132,13 @@ def exercise_proximity(browser):
                              has_touch=True,is_mobile=True,reduced_motion="no-preference")
     touch.goto((root/"index.html").as_uri())
     touch.get_by_role("button",name="練習を始める",exact=True).tap()
-    button = touch.get_by_role("button",name="ほしぐがちゃんと踊る")
+    button = touch.locator(".dancer")
     if button.is_hidden():
-        touch.set_viewport_size({"width":360,"height":1000})
+        # The app intentionally hides the dancer when long choices need the room.
+        # Preserve that behavior; use a taller synthetic viewport to test touch.
+        assert button.evaluate("e => e.style.getPropertyValue('--guga-proximity')") == ""
+        top = touch.locator(".dance-floor").evaluate("e => e.getBoundingClientRect().top + scrollY")
+        touch.set_viewport_size({"width":360,"height":max(1000,int(top)+220)})
     expect(button).to_be_visible()
     pose = button.get_attribute("data-pose")
     button.tap()
