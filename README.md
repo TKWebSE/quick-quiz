@@ -117,3 +117,18 @@ python tests/offline.py
 ```
 
 セットアップには通信が必要です。テストは通信を切った新規ブラウザ環境で index.html を開き、360×640 と 1280×900 で読み上げ名、正誤の枠と記号、成績、履歴、苦手問題の再挑戦を確認します。教材を変更した場合はテストの解答例も更新してください。実際の音声（TalkBack 等）、Android 実機の WebView・SQLite、署名 APK は検証対象外です。
+
+## Android 試用版（2.0-trial）
+
+Android 9 以上。試用 APK を端末で開き、標準インストーラで「基本情報クイズ 試用版」を確認します。既存版の更新や削除を求められたら中止してください。元のアプリやそのデータを消す必要はありません。
+
+| 分野の選択 | 数学の第1問 |
+| --- | --- |
+| ![試用版の分野一覧](docs/android-trial/home.webp) | ![数学の四択問題](docs/android-trial/question.webp) |
+
+[Android 15 エミュレーターで撮影した試用ビルド](https://github.com/TKWebSE/quick-quiz/actions/runs/52701865440)。実機での動作と既存版からの更新は未確認です。
+
+- 既存版は jp.tkwebse.quickquiz.fe、試用版は jp.tkwebse.quickquiz.fe.trial。試用版の quiz.db は別領域です。成績の共有・移行はありません。ビルドごとに鍵が変わるため試用版同士も上書きを保証しません。
+- Linux、JDK 17、Android SDK 35 と Build Tools 35.0.0、Python 3、OpenSSL、zip、unzip を用意し、ANDROID_HOME を設定してルートで `bash android/build-trial.sh` を実行します。元の Manifest は一時コピーだけを書き換えます。既存の build.ps1 と鍵は使いません。
+- PR の Quick Quiz trial は一時鍵で署名し、[DeployDock の固定版](https://github.com/TKWebSE/DeployDock/tree/80aa01557404ed36aa1b9f9cdba100a32f72efd3) で実 APK の試用記録を検査します。記録の commit は PR のテスト用マージ SHA です。正式指紋欄は試験専用のゼロ値で、既存鍵との比較や正式承認の根拠には使えません。試用版のレコードを配布台帳へ取り込まないでください。
+- 通常のCIはスクリーンショットだけを短期保存し、APKを公開しません。正式署名・本人認証・非公開配布への接続は別工程です。

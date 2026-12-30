@@ -74,37 +74,3 @@ jobs:
             home.png
             question.png
           retention-days: 1
-      - name: Seal pilot delivery to the one-time recipient
-        run: |
-          cat > "$RUNNER_TEMP/recipient.pem" <<'EOF'
-          -----BEGIN CERTIFICATE-----
-          MIIEETCCAnmgAwIBAgIUOdt3gKcAyNDawmBXfHUKACBfp0AwDQYJKoZIhvcNAQEL
-          BQAwGDEWMBQGA1UEAwwNVHJpYWxUcmFuc2ZlcjAeFw0yNjEyMzAwNzE3NDZaFw0y
-          NzAxMDEwNzE3NDZaMBgxFjAUBgNVBAMMDVRyaWFsVHJhbnNmZXIwggGiMA0GCSqG
-          SIb3DQEBAQUAA4IBjwAwggGKAoIBgQCM9S7u5KpA747EQfTX5kXnNqsA1c6svJ06
-          lAF+a/cxTewStuv8Vt2ue1GQv3xaYw9XwQOXjZU8AKrcY9nA3ezWgkZrGWrIWvKy
-          3/pYrD4veHa9SP9zCw1gKSs0kQWHithduqKMLuA5V0yw4wfOvnH4tn9G3nl5NWC+
-          YlCU0VJ3OlM1eZMi8dL0RSCSY5srWWLRoLFHCawgPNbwZO7BtmiyVCGfoTNZQS3l
-          Lm7GDYMSgbb4o4hv+Qhwqv5wnrMp3wWbx1xZG0z8ckRma9Uw9sWd9uxuvmEH7wWv
-          knwbEPPZMTz8l/FnXkS50qmDq4JVNMTPqUu2io7Cnq55oxc33qiSqw88JWKq+uqd
-          4D1WHDXy/APzbCYgo/XVzFXqvDolySqCUeevdMqkToNzDApxiSW7be7cQUcIjKoh
-          XBTHd4U2TuFggcmzbRjy9uDVH2R7+5zb/NoftWySGD3fC6suHAfsgIqDdZlb789Z
-          8RXiYhCMx7ZdasLHrKbX+KzappYMTysCAwEAAaNTMFEwHQYDVR0OBBYEFCd/3QFG
-          VN01vYyCHV94Z1aREKZzMB8GA1UdIwQYMBaAFCd/3QFGVN01vYyCHV94Z1aREKZz
-          MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAGsRLMf16F6FCCDx
-          rTJjTXBrjoHthkXhz8UfeAGmh7bu8upyM7hzYyupZCh5RYmmM1Z1CiAEIcygllRO
-          5Ggc73k0tSqv2FneNDOq+Q3Tpm49BvncmG13nJ12nGyk9pSBqMfwBS/d4ZOGCOiA
-          S+OVnq2rZ6roBuo/no9m6ZgwS5AIHnpw0Zwq5vUvyw7buolfhxGPPv9p+VQYULEc
-          4+nC41UdvTxkguWzePx3rNW6XyGnbJEUZFAT5f60PugrgEGBB5faHGJ5lM/diMqQ
-          msygnPhy9dZMVzbzs0U6kIa3D/COi6y+0KVf1gBQ2KOO6DkC7cNphwQneY7lK6JJ
-          wRZbXKY4stQn0lls4izHKHdKiMe9B4s5lD7mVf/ZgzLEtMDbpeQdkrEFHfM5vl2U
-          WEtQJSdVlGvqza9MX8nb8BNZNDw0zG348MpXoRJxV/s3k3mLxS3s6dBSfW4MlLjn
-          Jdvq+dfPPGQLCI5yMlApWHGXTw5ERzy/43QALicW7TB1jDJYAA==
-          -----END CERTIFICATE-----
-          EOF
-          openssl cms -encrypt -binary -aes256 -in QuickQuiz-FE-2.0-trial.apk -outform DER -out trial.cms "$RUNNER_TEMP/recipient.pem"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: sealed-trial
-          path: trial.cms
-          retention-days: 1
