@@ -1,0 +1,110 @@
+name: Quick Quiz trial
+on:
+  pull_request:
+    paths: ['android/**', '.github/workflows/android-trial.yml', 'quiz.js', 'app.js', 'index.html', 'mascot/**', 'art/**']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+      - run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          bash android/build-trial.sh
+          # Synthetic negative control only. Never a production pin or approval.
+          echo '{"trialPackage":"jp.tkwebse.quickquiz.fe.trial","releasePackage":"jp.tkwebse.quickquiz.fe","releaseCertificate":"0000000000000000000000000000000000000000000000000000000000000000"}' > "$RUNNER_TEMP/test-identity.json"
+      - uses: TKWebSE/DeployDock@80aa01557404ed36aa1b9f9cdba100a32f72efd3
+        with:
+          apk: QuickQuiz-FE-2.0-trial.apk
+          channel: trial
+          variant: trialDebug
+          identity: ${{ runner.temp }}/test-identity.json
+          output: ${{ runner.temp }}/trial-evidence.json
+      - name: Validate trial record
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          r = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / 'trial-evidence.json').read_bytes())
+          data = pathlib.Path("QuickQuiz-FE-2.0-trial.apk").read_bytes()
+          assert r["commit"] == os.environ["GITHUB_SHA"]
+          assert r["channel"] == "trial" and r["debuggable"] is True
+          assert r["versionCode"] == 2 and r["versionName"] == "2.0-trial"
+          assert r["size"] == len(data) and r["sha256"] == hashlib.sha256(data).hexdigest()
+          print(json.dumps(r))
+          PY
+      - name: Test on disposable Android 15 emulator
+        timeout-minutes: 10
+        run: |
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          runner=()
+          if ! test -w /dev/kvm; then runner=(sudo -n runuser -u "$USER" -g "$(stat -c %G /dev/kvm)" -- env "ANDROID_HOME=$ANDROID_HOME" "ANDROID_SDK_ROOT=$ANDROID_HOME" "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" "HOME=$HOME" "PATH=$PATH"); fi
+          sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd -d pixel_4 -n trial -k "system-images;android-35;google_apis;x86_64"
+          test -f "$ANDROID_AVD_HOME/trial.ini"
+          "${runner[@]}" "$ANDROID_HOME/emulator/emulator" -avd trial -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/avd.log 2>&1 &
+          pid=$!
+          trap 'tail -60 /tmp/avd.log' ERR
+          adb start-server
+          for attempt in {1..60}; do
+            kill -0 "$pid"
+            if adb get-state 2>/dev/null | grep -q device; then break; fi
+            sleep 2
+          done
+          timeout 30 adb wait-for-device
+          until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done
+          adb shell input keyevent 82
+          adb install QuickQuiz-FE-2.0-trial.apk
+          adb shell am start -W -n jp.tkwebse.quickquiz.fe.trial/jp.tkwebse.quickquiz.MainActivity
+          python3 android/trial-smoke.py
+          adb emu kill
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && hashFiles('home.png') != ''
+        with:
+          name: trial-screens
+          path: |
+            home.png
+            question.png
+          retention-days: 1
+      - name: Seal pilot delivery to the one-time recipient
+        run: |
+          cat > "$RUNNER_TEMP/recipient.pem" <<'EOF'
+          -----BEGIN CERTIFICATE-----
+          MIIEETCCAnmgAwIBAgIUOdt3gKcAyNDawmBXfHUKACBfp0AwDQYJKoZIhvcNAQEL
+          BQAwGDEWMBQGA1UEAwwNVHJpYWxUcmFuc2ZlcjAeFw0yNjEyMzAwNzE3NDZaFw0y
+          NzAxMDEwNzE3NDZaMBgxFjAUBgNVBAMMDVRyaWFsVHJhbnNmZXIwggGiMA0GCSqG
+          SIb3DQEBAQUAA4IBjwAwggGKAoIBgQCM9S7u5KpA747EQfTX5kXnNqsA1c6svJ06
+          lAF+a/cxTewStuv8Vt2ue1GQv3xaYw9XwQOXjZU8AKrcY9nA3ezWgkZrGWrIWvKy
+          3/pYrD4veHa9SP9zCw1gKSs0kQWHithduqKMLuA5V0yw4wfOvnH4tn9G3nl5NWC+
+          YlCU0VJ3OlM1eZMi8dL0RSCSY5srWWLRoLFHCawgPNbwZO7BtmiyVCGfoTNZQS3l
+          Lm7GDYMSgbb4o4hv+Qhwqv5wnrMp3wWbx1xZG0z8ckRma9Uw9sWd9uxuvmEH7wWv
+          knwbEPPZMTz8l/FnXkS50qmDq4JVNMTPqUu2io7Cnq55oxc33qiSqw88JWKq+uqd
+          4D1WHDXy/APzbCYgo/XVzFXqvDolySqCUeevdMqkToNzDApxiSW7be7cQUcIjKoh
+          XBTHd4U2TuFggcmzbRjy9uDVH2R7+5zb/NoftWySGD3fC6suHAfsgIqDdZlb789Z
+          8RXiYhCMx7ZdasLHrKbX+KzappYMTysCAwEAAaNTMFEwHQYDVR0OBBYEFCd/3QFG
+          VN01vYyCHV94Z1aREKZzMB8GA1UdIwQYMBaAFCd/3QFGVN01vYyCHV94Z1aREKZz
+          MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAGsRLMf16F6FCCDx
+          rTJjTXBrjoHthkXhz8UfeAGmh7bu8upyM7hzYyupZCh5RYmmM1Z1CiAEIcygllRO
+          5Ggc73k0tSqv2FneNDOq+Q3Tpm49BvncmG13nJ12nGyk9pSBqMfwBS/d4ZOGCOiA
+          S+OVnq2rZ6roBuo/no9m6ZgwS5AIHnpw0Zwq5vUvyw7buolfhxGPPv9p+VQYULEc
+          4+nC41UdvTxkguWzePx3rNW6XyGnbJEUZFAT5f60PugrgEGBB5faHGJ5lM/diMqQ
+          msygnPhy9dZMVzbzs0U6kIa3D/COi6y+0KVf1gBQ2KOO6DkC7cNphwQneY7lK6JJ
+          wRZbXKY4stQn0lls4izHKHdKiMe9B4s5lD7mVf/ZgzLEtMDbpeQdkrEFHfM5vl2U
+          WEtQJSdVlGvqza9MX8nb8BNZNDw0zG348MpXoRJxV/s3k3mLxS3s6dBSfW4MlLjn
+          Jdvq+dfPPGQLCI5yMlApWHGXTw5ERzy/43QALicW7TB1jDJYAA==
+          -----END CERTIFICATE-----
+          EOF
+          openssl cms -encrypt -binary -aes256 -in QuickQuiz-FE-2.0-trial.apk -outform DER -out trial.cms "$RUNNER_TEMP/recipient.pem"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sealed-trial
+          path: trial.cms
+          retention-days: 1
