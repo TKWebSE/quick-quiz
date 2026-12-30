@@ -17,7 +17,7 @@ function resultScene(rows){
 function scene(name,tier){
   const frame=add('div','','scene')
   const picture=new Image()
-  picture.alt='ほしぐがちゃんとペンギンたち'
+  picture.alt='ほしぐがちゃんとペンギンの着ぐるみを着た仲間たち'
   picture.src='mascot/hoshiguga/assets/'+name+'.png'
   if(tier!==undefined){
     frame.dataset.score=tier*10
