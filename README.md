@@ -88,7 +88,9 @@ Android では旧版をアンインストールせず、同じ署名の V2 を�
 
 [SwiftUI ＋ WKWebView の構成と署名なしビルド手順](ios/README.md)。教材はアプリ内に同梱し、履歴は端末ごとに保持します。実機、更新時の保存、VoiceOver、配布は未確認です。
 
-**iOS の表示確認は未完了です。** クラウドの Linux 環境では Xcode を実行できず、[署名なしのシミュレーター検証](https://github.com/TKWebSE/quick-quiz/actions/runs/52547616905) は撮影依頼時に macOS ランナーの割り当て待ちでした。起動後に合成教材の画面を確認し、この欄に iOS のスクリーンショットを掲載してください。既存の Chromium 画像は iOS での実行例には含みません。
+[署名なしビルドと iPhone 16 シミュレーターでの起動確認](https://github.com/TKWebSE/quick-quiz/actions/runs/52603312256/attempts/2) では、合成教材の名称・分野一覧・画像・開始ボタンを確認しました。以下は仲間の画像を更新する #19 適用前の画面です。
+
+<img src="docs/preview/ios-home.jpg" width="300" alt="iPhone 16 シミュレーターで合成教材の計算クイズを開き、たし算とひき算を選べるホーム画面">
 
 ## 実装の入口
 
