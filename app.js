@@ -154,6 +154,68 @@ function scatterStars(floor){
     }
   }
 }
+// A near pointer gently enlarges the existing tappable mascot (Gaussian falloff).
+// Keep the button's hit box, scoring, scrolling, and touch behavior unchanged.
+function danceProximity(floor,tap){
+  if(!window.CSS?.supports('scale','1'))return ()=>{}
+  const precise=matchMedia('(any-hover: hover) and (any-pointer: fine)')
+  let target=1,scale=1,frame=0,last=0
+  function reset(){
+    if(frame)cancelAnimationFrame(frame)
+    frame=0;last=0;target=1;scale=1
+    tap.style.removeProperty('--guga-proximity')
+  }
+  function allowed(){return precise.matches&&!quietMotion.matches&&tap.isConnected&&!tap.hidden}
+  function step(now){
+    frame=0
+    if(!allowed()){reset();return}
+    const elapsed=last?Math.min(100,now-last):16.7
+    last=now
+    // Exponential decay, not a fixed number of pixels per frame. Stop at rest.
+    scale=target+(scale-target)*Math.exp(-elapsed/65)
+    if(Math.abs(scale-target)<.0005){
+      scale=target;last=0
+    }else frame=requestAnimationFrame(step)
+    if(scale===1)tap.style.removeProperty('--guga-proximity')
+    else tap.style.setProperty('--guga-proximity',scale.toFixed(4))
+  }
+  function aim(value){
+    if(!allowed()){reset();return}
+    target=value
+    if(!frame&&Math.abs(scale-target)>=.0005)frame=requestAnimationFrame(step)
+  }
+  function move(e){
+    if(e.pointerType!=='mouse'||tap.classList.contains('spin')){aim(1);return}
+    if(!allowed()){reset();return}
+    // Measure the stable floor, never an animated sprite's box.
+    const r=floor.getBoundingClientRect()
+    const sigma=Math.max(24,tap.offsetWidth*.62)
+    const d2=(e.clientX-r.left-r.width/2)**2+(e.clientY-r.top-r.height/2)**2
+    aim(d2>9*sigma*sigma?1:1+.1*Math.exp(-d2/(2*sigma*sigma)))
+  }
+  const settle=()=>aim(1)
+  floor.addEventListener('pointermove',move,{passive:true})
+  floor.addEventListener('pointerleave',settle)
+  floor.addEventListener('pointercancel',reset)
+  floor.addEventListener('pointerdown',reset,{passive:true})
+  window.addEventListener('blur',reset)
+  window.addEventListener('resize',reset)
+  document.addEventListener('visibilitychange',reset)
+  precise.addEventListener?.('change',reset)
+  quietMotion.addEventListener?.('change',reset)
+  return ()=>{
+    floor.removeEventListener('pointermove',move)
+    floor.removeEventListener('pointerleave',settle)
+    floor.removeEventListener('pointercancel',reset)
+    floor.removeEventListener('pointerdown',reset)
+    window.removeEventListener('blur',reset)
+    window.removeEventListener('resize',reset)
+    document.removeEventListener('visibilitychange',reset)
+    precise.removeEventListener?.('change',reset)
+    quietMotion.removeEventListener?.('change',reset)
+    reset()
+  }
+}
 let disposeDance
 function dance(){
   const floor=add('div','','dance-floor')
@@ -213,7 +275,9 @@ function dance(){
     scatterStars(floor)
   }
   tap.onanimationend=e=>{if(e.target===tap)tap.classList.remove('spin')}
+  const disposeProximity=danceProximity(floor,tap)
   disposeDance=()=>{
+    disposeProximity()
     observer.disconnect()
     window.removeEventListener('resize',fit)
     clearInterval(beat)
